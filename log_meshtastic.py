@@ -15,6 +15,7 @@ import time
 import sys
 import os
 import base64
+import argparse
 from datetime import datetime
 from meshtastic.serial_interface import SerialInterface
 
@@ -81,6 +82,10 @@ CSV_FIELDS = [
     "rx_rssi",
     "raw_payload",
 ]
+
+
+parser = argparse.ArgumentParser()
+parser.add_argument('device')
 
 
 def log(msg):
@@ -411,6 +416,8 @@ def on_connection(interface, topic=pub.AUTO_TOPIC):
 
 
 def main():
+    args = parser.parse_args()
+
     log("Starting comprehensive Meshtastic logger")
     log(f"CSV output: {CSV_LOG}")
     log(f"Raw JSONL: {JSONL_LOG}")
@@ -422,7 +429,7 @@ def main():
         pub.subscribe(on_rx, "meshtastic.receive")
         pub.subscribe(on_connection, "meshtastic.connection.established")
 
-        iface = SerialInterface("/dev/ttyACM0")  # or BLEInterface("T-Echo-XXXX")
+        iface = SerialInterface(args.device)  # or BLEInterface("T-Echo-XXXX")
         log("Interface initialized, logging all data...")
 
         # Keep alive

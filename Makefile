@@ -6,6 +6,14 @@ PYTHON := $(VENV)/bin/python
 PIP := $(VENV)/bin/pip
 ACTIVATE := . $(VENV)/bin/activate
 
+$(shell ls /dev/ttyACM*)
+
+ifeq ($(shell echo $?),0)
+	DEVICE := $(shell ls /dev/ttyACM*)
+else
+	DEVICE := $(shell ls /dev/ttyUSB*)
+endif
+
 # Detect if venv exists and use it, otherwise use system python
 ifeq ($(shell test -d $(VENV) && echo 1),1)
 	PYTHON_CMD := $(PYTHON)
@@ -102,7 +110,7 @@ run:
 	@echo "Starting Meshtastic logger..."
 	@echo "Press Ctrl+C to stop"
 	@echo ""
-	$(PYTHON_CMD) log_meshtastic.py
+	$(PYTHON_CMD) log_meshtastic.py $(DEVICE)
 
 # Clean all generated files
 clean: clean-data
